@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLS — Combat Life Saver | Výcvikový Modul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1a08;
+  --bg2: #141f0b;
+  --bg3: #1a2810;
+  --bg4: #1f3014;
+  --accent: #3b6d11;
+  --accent2: #4e8f17;
+  --accent3: #61b11d;
+  --text: #d4e8b0;
+  --text-dim: #8aac6a;
+  --text-bright: #e8f5c8;
+  --border: #2d5009;
+  --border2: #3b6d11;
+  --green-box: #1a3a0a;
+  --green-border: #4a8a15;
+  --orange-box: #2d1a00;
+  --orange-border: #cc7700;
+  --orange-text: #ffb347;
+  --red-box: #2d0505;
+  --red-border: #cc2200;
+  --red-text: #ff6b6b;
+  --blue-box: #051a2d;
+  --blue-border: #1a6699;
+  --blue-text: #7ec8e3;
+  --tab-w: 220px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SCANLINE OVERLAY ── */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px);
+  pointer-events:none;
+  z-index:9999;
+}
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, #0a1205 0%, #1a2e0a 50%, #0f2005 100%);
+  border-bottom: 2px solid var(--accent);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+}
+
+.header-badge {
+  width: 44px;
+  height: 44px;
+  background: var(--accent);
+  border: 2px solid var(--accent3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  color: var(--bg);
+  letter-spacing: 1px;
+  clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  flex-shrink: 0;
+}
+
+.header-title h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--accent3);
+  line-height: 1;
+}
+.header-title p {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 1px;
+  display: none;
+}
+@media (min-width: 500px) {
+  .header-title h1 { font-size: 22px; }
+  .header-title p { display: block; }
+  .header-badge { width: 50px; height: 50px; font-size: 20px; }
+}
+@media (min-width: 768px) {
+  .header { padding: 12px 24px; gap: 20px; }
+  .header-title h1 { font-size: 26px; letter-spacing: 3px; }
+  .header-badge { width: 56px; height: 56px; font-size: 22px; }
+}
+
+.header-meta {
+  margin-left: auto;
+  text-align: right;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  display: none;
+}
+.header-meta span { color: var(--accent3); }
+@media (min-width: 600px) { .header-meta { display: block; } }
+
+/* ── LAYOUT ── */
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 72px);
+}
+
+/* ── TOP NAV ── */
+.topnav {
+  background: var(--bg2);
+  border-bottom: 2px solid var(--border);
+  position: sticky;
+  top: 64px;
+  z-index: 90;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+}
+@media (min-width: 500px) { .topnav { top: 68px; } }
+@media (min-width: 768px) { .topnav { top: 74px; } }
+
+/* Group tabs row */
+.nav-groups-row {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 2px;
+  padding: 6px 10px 0;
+  background: var(--bg2);
+}
+.nav-groups-row::-webkit-scrollbar { display: none; }
+
+.nav-group-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  color: var(--text-dim);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  user-select: none;
+  flex-shrink: 0;
+}
+.nav-group-tab:hover { background: var(--bg4); color: var(--text); }
+.nav-group-tab.active {
+  background: var(--bg4);
+  color: var(--accent3);
+  border-color: var(--accent);
+  border-bottom-color: var(--bg4);
+}
+.nav-group-tab .tab-arrow {
+  font-size: 9px;
+  transition: transform 0.25s;
+}
+.nav-group-tab.active .tab-arrow { transform: rotate(180deg); }
+
+/* Buttons panel */
+.nav-buttons-panel {
+  display: none;
+  padding: 6px 8px 8px;
+  background: var(--bg4);
+  border-top: 1px solid var(--accent);
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.nav-buttons-panel.open { display: flex; }
+
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text-dim);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.nav-btn:hover {
+  background: var(--bg2);
+  color: var(--text);
+  border-color: var(--accent);
+}
+.nav-btn.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent3);
+  font-weight: 700;
+}
+
+/* Current section breadcrumb */
+.nav-current {
+  padding: 6px 14px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+}
+.nav-current .crumb-active {
+  color: var(--accent3);
+  font-weight: 700;
+}
+.nav-current .crumb-sep { color: var(--accent); }
+
+/* ── MAIN CONTENT ── */
+.main {
+  flex: 1;
+  padding: 24px 20px;
+  max-width: 860px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (min-width: 640px) {
+  .main { padding: 32px 32px; }
+}
+
+/* Sidebar class kept for compat but unused */
+.sidebar { display: none; }
+
+.section { display: none; }
+.section.active { display: block; animation: fadeIn 0.3s ease; }
+
+@keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+/* ── SECTION HEADER ── */
+.sec-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sec-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 48px;
+  color: var(--accent);
+  line-height: 1;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+.sec-title h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 2px;
+  color: var(--accent3);
+}
+.sec-title p {
+  color: var(--text-dim);
+  font-size: 14px;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+/* ── CARDS ── */
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.card-grid.single { grid-template-columns: 1fr; }
+.card-grid.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+.card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--accent);
+}
+.card h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 1.5px;
+  font-size: 16px;
+  color: var(--accent3);
+  margin-bottom: 8px;
+}
+.card p, .card li { font-size: 14px; color: var(--text); }
+.card ul { padding-left: 16px; }
+.card ul li { margin-bottom: 4px; }
+
+/* ── BOXES ── */
+.box { border-radius: 4px; padding: 14px 16px; margin-bottom: 16px; border-left: 4px solid; }
+.box-green { background: var(--green-box); border-color: var(--green-border); }
+.box-green .box-title { color: #7ddb4e; }
+.box-orange { background: var(--orange-box); border-color: var(--orange-border); }
+.box-orange .box-title { color: var(--orange-text); }
+.box-red { background: var(--red-box); border-color: var(--red-border); }
+.box-red .box-title { color: var(--red-text); }
+.box-blue { background: var(--blue-box); border-color: var(--blue-border); }
+.box-blue .box-title { color: var(--blue-text); }
+
+.box-title {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 1.5px;
+  font-size: 14px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.box p, .box li { font-size: 14px; }
+.box ul { padding-left: 16px; }
+.box ul li { margin-bottom: 3px; }
+
+/* ── STEPS ── */
+.steps { list-style: none; margin-bottom: 16px; }
+.steps li {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(59,109,17,0.2);
+  font-size: 14px;
+  align-items: flex-start;
+}
+.steps li:last-child { border-bottom: none; }
+.step-num {
+  width: 26px;
+  height: 26px;
+  background: var(--accent);
+  color: var(--bg);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ── ACCORDION ── */
+.accordion { margin-bottom: 8px; }
+.acc-header {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: 12px 16px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+  transition: background 0.2s;
+  user-select: none;
+}
+.acc-header:hover { background: var(--bg4); color: var(--accent3); }
+.acc-header.open { color: var(--accent3); border-color: var(--accent); background: var(--bg4); }
+.acc-arrow { transition: transform 0.3s; font-size: 12px; }
+.acc-header.open .acc-arrow { transform: rotate(180deg); }
+.acc-body {
+  display: none;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 16px;
+  font-size: 14px;
+}
+.acc-body.open { display: block; }
+
+/* ── TABLE ── */
+table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13px; }
+th {
+  background: var(--accent);
+  color: var(--bg);
+  padding: 8px 12px;
+  text-align: left;
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 1px;
+}
+td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+tr:nth-child(even) td { background: var(--bg3); }
+tr:hover td { background: var(--bg4); }
+
+/* ── ACRONYM BOX ── */
+.acronym-box {
+  background: var(--bg3);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acronym-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+}
+.acronym-letter {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  color: var(--accent3);
+  line-height: 1;
+}
+.acronym-text { font-size: 13px; color: var(--text-dim); }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-right: 4px;
+}
+.badge-red { background: var(--red-border); color: white; }
+.badge-yellow { background: #996600; color: white; }
+.badge-green { background: var(--green-border); color: var(--bg); }
+.badge-white { background: #555; color: white; }
+
+/* ── TRIAGE CARDS ── */
+.triage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.triage-card { border-radius: 4px; padding: 14px; border: 2px solid; }
+.triage-card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; margin-bottom: 6px; }
+.triage-card p { font-size: 13px; }
+.triage-card.p1 { border-color: #cc2200; background: #1a0505; }
+.triage-card.p1 h3 { color: #ff6b6b; }
+.triage-card.p2 { border-color: #cc7700; background: #1a0e00; }
+.triage-card.p2 h3 { color: #ffb347; }
+.triage-card.p3 { border-color: #22aa22; background: #051a05; }
+.triage-card.p3 h3 { color: #77dd77; }
+.triage-card.p4 { border-color: #555; background: #111; }
+.triage-card.p4 h3 { color: #aaa; }
+
+/* ── QUIZ ── */
+.quiz-container { max-width: 740px; }
+.quiz-progress {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.q-dot {
+  width: 20px; height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  transition: background 0.3s;
+}
+.q-dot.answered { background: var(--accent); }
+.q-dot.correct { background: var(--green-border); }
+.q-dot.wrong { background: var(--red-border); }
+
+.quiz-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.quiz-card h3 {
+  font-size: 16px;
+  margin-bottom: 16px;
+  line-height: 1.5;
+  color: var(--text-bright);
+}
+.quiz-card .q-num {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--accent3);
+  margin-bottom: 8px;
+  letter-spacing: 2px;
+}
+
+.options { display: flex; flex-direction: column; gap: 8px; }
+.opt-btn {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 14px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 3px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.opt-btn:hover:not(:disabled) { background: var(--bg4); border-color: var(--accent); color: var(--text-bright); }
+.opt-btn.correct { background: var(--green-box); border-color: var(--green-border); color: #aaffaa; }
+.opt-btn.wrong { background: var(--red-box); border-color: var(--red-border); color: var(--red-text); }
+.opt-btn:disabled { cursor: default; }
+.opt-letter {
+  width: 22px; height: 22px;
+  background: var(--border);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.explanation {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--blue-box);
+  border-left: 3px solid var(--blue-border);
+  border-radius: 0 3px 3px 0;
+  font-size: 13px;
+  color: var(--blue-text);
+  display: none;
+}
+.explanation.show { display: block; }
+
+.next-btn {
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  padding: 10px 24px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border-radius: 3px;
+  margin-top: 8px;
+  transition: background 0.2s;
+  display: none;
+}
+.next-btn.show { display: inline-block; }
+.next-btn:hover { background: var(--accent2); }
+
+/* ── SCORE SCREEN ── */
+.score-screen {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+}
+.score-screen.show { display: block; }
+.score-big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 80px;
+  color: var(--accent3);
+  line-height: 1;
+}
+.score-label { font-size: 20px; color: var(--text-dim); margin-bottom: 24px; letter-spacing: 1px; }
+.score-bar-wrap { background: var(--bg3); border-radius: 4px; overflow: hidden; height: 12px; margin: 0 auto 24px; max-width: 400px; }
+.score-bar { height: 100%; background: var(--accent3); transition: width 1s ease; border-radius: 4px; }
+.score-msg { font-size: 18px; margin-bottom: 20px; }
+.restart-btn {
+  background: none;
+  border: 2px solid var(--accent);
+  color: var(--accent3);
+  padding: 10px 28px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+.restart-btn:hover { background: var(--accent); color: var(--bg); }
+
+/* ── PHASE TIMELINE ── */
+.phase-row {
+  display: flex;
+  gap: 0;
+  margin-bottom: 24px;
+}
+.phase-block {
+  flex: 1;
+  padding: 14px 12px;
+  text-align: center;
+  border: 1px solid var(--border);
+  position: relative;
+}
+.phase-block::after {
+  content: '▶';
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-size: 14px;
+  z-index: 2;
+}
+.phase-block:last-child::after { display: none; }
+.phase-block.cuf { background: #1a0505; border-color: #cc2200; }
+.phase-block.tfc { background: #1a1000; border-color: #cc7700; }
+.phase-block.tec { background: #051a05; border-color: #22aa22; }
+.phase-block h4 { font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 1px; margin-bottom: 4px; }
+.phase-block.cuf h4 { color: #ff6b6b; }
+.phase-block.tfc h4 { color: #ffb347; }
+.phase-block.tec h4 { color: #77dd77; }
+.phase-block p { font-size: 11px; color: var(--text-dim); }
+
+/* ── DIVIDER ── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+
+h4.subsec {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 1.5px;
+  color: var(--accent3);
+  margin: 20px 0 10px;
+}
+p { margin-bottom: 10px; }
+ul.content-list { padding-left: 20px; margin-bottom: 12px; }
+ul.content-list li { margin-bottom: 5px; font-size: 14px; }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+/* ── MOBILE RESPONSIVE ── */
+@media (max-width: 600px) {
+  .card-grid { grid-template-columns: 1fr !important; }
+  .triage-grid { grid-template-columns: 1fr !important; }
+  .phase-row { flex-direction: column; gap: 4px; }
+  .phase-block::after { display: none; }
+  table { font-size: 12px; }
+  th, td { padding: 6px 8px; }
+  .sec-num { font-size: 32px; }
+  .sec-title h2 { font-size: 20px; }
+  .acronym-box { gap: 5px; }
+  .acronym-item { padding: 3px 8px; }
+  .acronym-letter { font-size: 16px; }
+  .score-big { font-size: 56px; }
+}
+@media (max-width: 400px) {
+  .main { padding: 16px 12px; }
+  .nav-btn { font-size: 12px; padding: 6px 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">CLS</div>
+  <div class="header-title">
+    <h1>Combat Life Saver — Bojový Záchranár</h1>
+    <p>VÝCVIKOVÝ MODUL // TÁKTICKÁ ZÁCHRANÁRSKA STAROSTLIVOSŤ // TCCC</p>
+  </div>
+  <div class="header-meta">
+    <div>STANAG 2122 / STANAG 2249</div>
+    <div>Úroveň <span>1</span> a <span>2</span></div>
+    <div>Rev. <span>2015</span></div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="nav-groups-row">
+      <button class="nav-group-tab active" onclick="toggleNavGroup('g0', this)">
+        Úvod <span class="tab-arrow">▼</span>
+      </button>
+      <button class="nav-group-tab" onclick="toggleNavGroup('g1', this)">
+        Úroveň 1 — Odborná <span class="tab-arrow">▼</span>
+      </button>
+      <button class="nav-group-tab" onclick="toggleNavGroup('g2', this)">
+        Taktická <span class="tab-arrow">▼</span>
+      </button>
+      <button class="nav-group-tab" onclick="toggleNavGroup('g3', this)">
+        Úroveň 2 <span class="tab-arrow">▼</span>
+      </button>
+      <button class="nav-group-tab" onclick="toggleNavGroup('g4', this)">
+        🎯 Testy <span class="tab-arrow">▼</span>
+      </button>
+    </div>
+
+    <div class="nav-buttons-panel open" id="g0">
+      <button class="nav-btn active" onclick="showSection('s0')">📋 Úvod a Prehľad</button>
+    </div>
+    <div class="nav-buttons-panel" id="g1">
+      <button class="nav-btn" onclick="showSection('s1')">T1 — Úloha BZ</button>
+      <button class="nav-btn" onclick="showSection('s2')">T2 — Krvácanie</button>
+      <button class="nav-btn" onclick="showSection('s3')">T3 — Dýchacie cesty</button>
+      <button class="nav-btn" onclick="showSection('s4')">T4 — Hrudník</button>
+      <button class="nav-btn" onclick="showSection('s5')">T5 — Šok</button>
+      <button class="nav-btn" onclick="showSection('s6')">T6 — Ostatné poranenia</button>
+      <button class="nav-btn" onclick="showSection('s7')">T7 — Triedenie</button>
+      <button class="nav-btn" onclick="showSection('s8')">T8 — TCCC Karta</button>
+    </div>
+    <div class="nav-buttons-panel" id="g2">
+      <button class="nav-btn" onclick="showSection('s9')">T9 — Pod paľbou (CUF)</button>
+      <button class="nav-btn" onclick="showSection('s10')">T10 — V poli (TFC)</button>
+      <button class="nav-btn" onclick="showSection('s11')">T11 — Odsun (TEC)</button>
+    </div>
+    <div class="nav-buttons-panel" id="g3">
+      <button class="nav-btn" onclick="showSection('s12')">T12 — Krikothyroidotómia</button>
+      <button class="nav-btn" onclick="showSection('s13')">T13 — I.V. prístup</button>
+    </div>
+    <div class="nav-buttons-panel" id="g4">
+      <button class="nav-btn" onclick="showSection('q1')">🎯 Test — Odborná</button>
+      <button class="nav-btn" onclick="showSection('q2')">🎯 Test — Taktická</button>
+      <button class="nav-btn" onclick="showSection('q3')">🎯 Test — Úroveň 2</button>
+    </div>
+
+    <div class="nav-current" id="nav-current">
+      <span>▶</span><span class="crumb-active" id="crumb-text">Úvod a Prehľad</span>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ═══════════════════════════════ S0 INTRO ═══════════════════════════════ -->
+    <div class="section active" id="s0">
+      <div class="sec-header">
+        <div class="sec-num">00</div>
+        <div class="sec-title">
+          <h2>Úvod a Prehľad kurzu</h2>
+          <p>COMBAT LIFESAVER — CLS-BZ // TCCC FRAMEWORK</p>
+        </div>
+      </div>
+
+      <div class="box box-blue">
+        <div class="box-title">ℹ️ O KURZE</div>
+        <p>Kurz CLS (Combat Lifesaver – Bojový záchranár) je určený pre príslušníkov <strong>nezdravotníckych odborností</strong> OS SR nasadených v operáciách medzinárodného krízového manažmentu. Vychádza z konceptu <strong>TCCC (Tactical Combat Casualty Care)</strong>.</p>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Úroveň 1</h3>
+          <ul>
+            <li>Zaistenie život ohrozujúceho krvácania</li>
+            <li>Zabezpečenie DC — nosný vzduchovod</li>
+            <li>Ihlová dekompresia hrudníka</li>
+            <li>Komplexné hodnotenie zranených</li>
+            <li>Pridelenie evakuačnej priority</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Úroveň 2</h3>
+          <ul>
+            <li>Nutnosť: úspešná Úroveň 1 (max 3 roky)</li>
+            <li>Chirurgické zabezpečenie DC (krikothyroidotómia)</li>
+            <li>Kanylácia periférnej žily (I.V. prístup)</li>
+          </ul>
+        </div>
+      </div>
+
+      <h4 class="subsec">Fázy TCCC</h4>
+      <div class="phase-row">
+        <div class="phase-block cuf">
+          <h4>CUF</h4>
+          <p>Care Under Fire</p>
+          <p>Starostlivosť pod paľbou</p>
+        </div>
+        <div class="phase-block tfc">
+          <h4>TFC</h4>
+          <p>Tactical Field Care</p>
+          <p>Taktická starostlivosť v poli</p>
+        </div>
+        <div class="phase-block tec">
+          <h4>TEC</h4>
+          <p>Tactical Evacuation Care</p>
+          <p>Starostlivosť počas odsunu</p>
+        </div>
+      </div>
+
+      <h4 class="subsec">Algoritmus ošetrenia</h4>
+      <div class="acronym-box">
+        <div class="acronym-item"><span class="acronym-letter">C</span><span class="acronym-text">Catastrophic Bleeding — Masívne krvácanie</span></div>
+        <div class="acronym-item"><span class="acronym-letter">A</span><span class="acronym-text">Airways — Dýchacie cesty</span></div>
+        <div class="acronym-item"><span class="acronym-letter">B</span><span class="acronym-text">Breathing — Dýchanie</span></div>
+        <div class="acronym-item"><span class="acronym-letter">C</span><span class="acronym-text">Circulation — Krvný obeh</span></div>
+      </div>
+      <div class="acronym-box">
+        <div class="acronym-item"><span class="acronym-letter">M</span><span class="acronym-text">Massive Bleeding</span></div>
+        <div class="acronym-item"><span class="acronym-letter">A</span><span class="acronym-text">Airways</span></div>
+        <div class="acronym-item"><span class="acronym-letter">R</span><span class="acronym-text">Respiration</span></div>
+        <div class="acronym-item"><span class="acronym-letter">C</span><span class="acronym-text">Circulation</span></div>
+        <div class="acronym-item"><span class="acronym-letter">H</span><span class="acronym-text">Head / Hypothermia</span></div>
+      </div>
+
+      <div class="box box-orange">
+        <div class="box-title">⚠️ KĽÚČOVÝ FAKT</div>
+        <p>Správne poskytnutie svojpomoci, vzájomnej pomoci a zručností BZ môže znížiť úmrtia na bojisku o <strong>15 až 18 %</strong>. Cca 90 % úmrtí v poli nastáva ešte pred príchodom do zdravotníckeho zariadenia.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ S1 ÚLOHA BZ ═══════════════════════════════ -->
+    <div class="section" id="s1">
+      <div class="sec-header">
+        <div class="sec-num">01</div>
+        <div class="sec-title">
+          <h2>Úloha Bojového Záchranára</h2>
+          <p>TÉMA 1 — COMBAT LIFESAVER</p>
+        </div>
+      </div>
+
+      <div class="box box-blue">
+        <div class="box-title">ℹ️ DEFINÍCIA</div>
+        <p>BZ je <strong>medzistupňom</strong> medzi základnou prvou pomocou/svojpomocou (každý vojak) a odbornou zdravotníckou pomocou (zdravotnícky personál). Je to <strong>nezdravotnícka funkcia</strong> — BZ je súčasťou každého družstva alebo porovnateľne veľkej jednotky.</p>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Hlavné úlohy BZ</h3>
+          <ul>
+            <li>Poskytnúť prvú pomoc počas bojovej činnosti</li>
+            <li>Premiestniť zranených na bezpečné miesto</li>
+            <li>Zhodnotiť závažnosť poranení</li>
+            <li>Poskytnúť rozšírenú pomoc</li>
+            <li>Podať hlásenie o stave zraneného</li>
+            <li>Požiadať o odsun (CASEVAC/MEDEVAC)</li>
+            <li>Udržať zraneného v stabilizovanom stave</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Prečo BZ zachraňuje životy</h3>
+          <ul>
+            <li><strong>Blízkosť k zraneným</strong> v čase vzniku zranenia</li>
+            <li>Zdravotník jednotky môže byť desiatky minút, v extrémnych prípadoch hodiny ďaleko</li>
+            <li>Masívne krvácanie, obštrukcia DC, tenzný pneumotorax — každá minúta je kľúčová</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box box-red">
+        <div class="box-title">🚨 PAMÄTAJ</div>
+        <p>Práca bojového záchranára je <strong>DRUHOTNOU FUNKCIOU</strong>. Primárnou povinnosťou je plniť úlohy z primárnej funkcie. Zraneným sa venuješ IBA s vedomím nadriadeného.</p>
+      </div>
+
+      <h4 class="subsec">3 Fázy TCCC — prehľad</h4>
+      <table>
+        <thead><tr><th>Fáza</th><th>Situácia</th><th>Možnosti pomoci</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-red">CUF</span> Pod paľbou</td><td>Pod nepriateľskou paľbou</td><td>Len turniket pri masívnom krvácaní + odsun z palebnej zóny</td></tr>
+          <tr><td><span class="badge badge-yellow">TFC</span> V poli</td><td>Mimo priamej paľby</td><td>Plné ošetrenie podľa protokolu C-A-B-C / MARCH</td></tr>
+          <tr><td><span class="badge badge-green">TEC</span> Odsun</td><td>Počas transportu</td><td>Monitorovanie, udržanie stavu, dokumentácia</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ═══════════════════════════════ S2 KRVÁCANIE ═══════════════════════════════ -->
+    <div class="section" id="s2">
+      <div class="sec-header">
+        <div class="sec-num">02</div>
+        <div class="sec-title">
+          <h2>Krvácanie — Prvá Pomoc</h2>
+          <p>TÉMA 2 — HEMORRHAGE CONTROL</p>
+        </div>
+      </div>
+
+      <div class="card-grid triple">
+        <div class="card">
+          <h3>Vonkajšie</h3>
+          <p>Viditeľné krvácanie do okolia. Vzniká po strelnom, bodnom, sečnom alebo inom poranení.</p>
+        </div>
+        <div class="card">
+          <h3>Vnútorné</h3>
+          <p>Krvácanie do telesných dutín. Tupé poranenia hlavy, hrudníka, brucha, zlomeniny veľkých kostí.</p>
+        </div>
+        <div class="card">
+          <h3>Zmiešané</h3>
+          <p>Pri niektorých poraneniach (strelné, bodné) treba počítať s oboma druhmi krvácania súčasne.</p>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Kompresibilné ✅</h3>
+          <p>Možné zastaviť tlakom — krvácanie z končatín, podpažie, triesla. Použij turniket alebo tlakový obväz.</p>
+        </div>
+        <div class="card">
+          <h3>Nekompresibilné ⚠️</h3>
+          <p>Nemožné zastaviť tlakom — krvácanie do brušnej dutiny, hrudníka. Iba protišokové opatrenia + odsun.</p>
+        </div>
+      </div>
+
+      <table>
+        <thead><tr><th>Typ krvácania</th><th>Farba krvi</th><th>Charakter</th></tr></thead>
+        <tbody>
+          <tr><td>Žilové (vény)</td><td>Tmavočervená</td><td>Rovnomerne vyteká</td></tr>
+          <tr><td>Tepnové (artérie)</td><td>Jasnočervená</td><td>Prerušovane strieka (pulzuje)</td></tr>
+        </tbody>
+      </table>
+
+      <h4 class="subsec">PRAVIDLO „5 Z"</h4>
+      <div class="acronym-box">
+        <div class="acronym-item"><span class="acronym-letter">Z</span><span class="acronym-text">istiť krvácanie</span></div>
+        <div class="acronym-item"><span class="acronym-letter">Z</span><span class="acronym-text">atlačiť ranu (turniket)</span></div>
+        <div class="acronym-item"><span class="acronym-letter">Z</span><span class="acronym-text">odvihnúť nad srdce</span></div>
+        <div class="acronym-item"><span class="acronym-letter">Z</span><span class="acronym-text">abrániť šoku</span></div>
+        <div class="acronym-item"><span class="acronym-letter">Z</span><span class="acronym-text">zdravotnícka pomoc</span></div>
+      </div>
+
+      <h4 class="subsec">Postup pri veľkom vonkajšom krvácaní</h4>
+      <ol class="steps">
+        <li><span class="step-num">1</span>Okamžite zatlač ranu, prípadne nasaď turniket</li>
+        <li><span class="step-num">2</span>Ulož zraneného do ležiacej polohy</li>
+        <li><span class="step-num">3</span>Nasaď tlakový obväz (ak krv presakuje, neprimieňaj — prikladaj ďalšiu vrstvu)</li>
+        <li><span class="step-num">4</span>Pri poraneniach kde nie je možný turniket (brucho, panva, podpažie) — tlakový obväz alebo QuikClot (tlač min. 3 minúty)</li>
+        <li><span class="step-num">5</span>Prehodnoť potrebu turniketu (NIE v noci / pri znížej viditeľnosti)</li>
+        <li><span class="step-num">6</span>Zahaj protišokové opatrenia</li>
+        <li><span class="step-num">7</span>Zabezpeč odsun</li>
+      </ol>
+
+      <div class="accordion">
+        <div class="acc-header" onclick="toggleAcc(this)">Použitie turniketu C-A-T — podrobnosti <span class="acc-arrow">▼</span></div>
+        <div class="acc-body">
+          <div class="box box-red"><div class="box-title">🚨 KRITICKÉ PRAVIDLÁ TURNIKETU</div>
+          <ul>
+            <li><strong>CUF fáza:</strong> nasaď priamo na uniformu, na najvyššie možné miesto (horná končatina → ramenný kĺb, dolná → bedrový kĺb)</li>
+            <li><strong>TFC fáza:</strong> prehodnoť — nasaď nový turniket priamo na kožu 5 cm nad poranenie; odstráň pôvodný</li>
+            <li><strong>NIKDY</strong> nezakladaj turniket na kĺb</li>
+            <li>Pri amputácii nasaď turniket AJ keď rana nekrváca</li>
+            <li>Prehodnocuj potrebu každú hodinu</li>
+            <li>Odsun plánovaný &gt; 2 hodiny → snaž sa zabezpečiť krvácanie inak</li>
+            <li><strong>Po 6+ hodinách turniket NESMIETE ZLOŽIŤ</strong> — výlučne zdravotník/lekár!</li>
+            <li>V noci a pri zníženej viditeľnosti turniket NEPREHODNOCUJ</li>
+          </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-header" onclick="toggleAcc(this)">QuikClot — hemostatikum <span class="acc-arrow">▼</span></div>
+        <div class="acc-body">
+          <p>Adsorpčné hemostatikum QuikClot ACS (Advanced Clotting Sponge). Používa sa pri poraneniach kde nie je možné použiť turniket (slabiny, podpažie, panva, brucho).</p>
+          <div class="box box-green"><div class="box-title">✅ POSTUP</div>
+          <p>Po aplikácii <strong>tlač na ranu minimálne 3 minúty</strong>. Hemostatikum odstraňuj len lekár/zdravotník.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="box box-orange">
+        <div class="box-title">⚠️ VNÚTORNÉ KRVÁCANIE</div>
+        <p>Nemožno urobiť nič okrem protišokových opatrení a čo najskoršieho zabezpečenia odsunu. <strong>Žiadna prvá pomoc</strong> krvácanie nezastaví.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ S3 DÝCHACIE CESTY ═══════════════════════════════ -->
+    <div class="section" id="s3">
+      <div class="sec-header">
+        <div class="sec-num">03</div>
+        <div class="sec-title">
+          <h2>Zabezpečenie Dýchacích Ciest</h2>
+          <p>TÉMA 3 — AIRWAY MANAGEMENT</p>
+        </div>
+      </div>
+
+      <div class="box box-red">
+        <div class="box-title">🚨 PRIORITA</div>
+        <p>Zabezpečenie priechodnosti dýchacích ciest je u zranených v ohrození života <strong>kľúčovým faktorom pre prežitie</strong>. Opakuj kontrolu v pravidelných intervaloch.</p>
+      </div>
+
+      <h4 class="subsec">Nosný vzduchovod (NPA)</h4>
+      <div class="box box-blue">
+        <div class="box-title">ℹ️ KEDY POUŽIŤ</div>
+        <p>Zranený dýcha a je v bezvedomí, alebo pri vedomí ale dýchanie slabé (&lt; 2 nádychy/výdychy za 15 sekúnd).</p>
+        <p><strong>Funkcia:</strong> Zabezpečuje priechodnosť DC a zabraňuje zapadnutiu jazyka.</p>
+      </div>
+
+      <ol class="steps">
+        <li><span class="step-num">1</span>Ulož zraneného na chrbát</li>
+        <li><span class="step-num">2</span>Vyber vhodnú veľkosť vzduchovodu</li>
+        <li><span class="step-num">3</span>Navlhči lubrikačným gélom alebo vodou</li>
+        <li><span class="step-num">4</span>Chyť okraj pravej nosnej dierky, rozšír otvor</li>
+        <li><span class="step-num">5</span>Vsun hrot vzduchovodu do nosnej dierky — skosená časť hrotu smerom k nosnej prepážke</li>
+        <li><span class="step-num">6</span>Pomaly vsúvaj až kým koncová hrana nedosiahne okraj nosnej dierky</li>
+        <li><span class="step-num">7</span>Zaistiť kúskom leukoplastu</li>
+        <li><span class="step-num">8</span>Ulož zraneného do stabilizovanej polohy na boku</li>
+      </ol>
+
+      <div class="box box-red">
+        <div class="box-title">🚫 KONTRAINDIKÁCIE — NPA NEZAVÁDZAJ AK:</div>
+        <ul>
+          <li>Vážne poranenie hlavy so zlomeninou hornej čeľuste alebo viditeľné mozgové tkanivo</li>
+          <li>Z nosa alebo uší vyteká číra tekutina (mozgomiešny mok → pravdepodobná zlomenina lebky)</li>
+        </ul>
+        <p style="margin-top:8px"><em>Poznámka: Nikdy netlač nasilu. Ak odpor — skús druhú nosnú dierku. Ak opäť odpor — zastav, stabilizuj poloha na boku, čakaj na odsun.</em></p>
+      </div>
+
+      <h4 class="subsec">KPR — Kardiopulmonálna Resuscitácia</h4>
+      <div class="card-grid">
+        <div class="card">
+          <h3>Kedy začať KPR</h3>
+          <ul>
+            <li>Zranený <strong>nedýcha</strong> a <strong>nemá hmatateľný pulz</strong> na krčnej tepne</li>
+            <li>NIE ak: otvorené poranenie hrudníka bez snahy o nádych</li>
+            <li>NIE počas paľby!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Fyziologické hodnoty</h3>
+          <ul>
+            <li>Pulz: <strong>60–80/min</strong></li>
+            <li>Dych: <strong>12–16/min</strong></li>
+            <li>Kompresie: <strong>100–120/min</strong>, hĺbka 5 cm</li>
+            <li>Cyklus: <strong>30 kompresií + 2 vdychy</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-header" onclick="toggleAcc(this)">Manévre na spriechodnenie DC <span class="acc-arrow">▼</span></div>
+        <div class="acc-body">
+          <table>
+            <thead><tr><th>Manéver</th><th>Použitie</th><th>Poznámka</th></tr></thead>
+            <tbody>
+              <tr><td><strong>CHIN LIFT</strong></td><td>Štandardné spriechodnenie</td><td>Zaklonenie hlavy + zdvíhanie brady</td></tr>
+              <tr><td><strong>JAW THRUST</strong></td><td>Podozrenie na poranenie krčnej chrbtice</td><td><strong>Prvá voľba</strong> — nedestabilizuje krčnú chrbticu</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="box box-green">
+        <div class="box-title">✅ STABILIZOVANÁ POLOHA NA BOKU</div>
+        <p>Umožňuje krvi, hlienom a zvratkom odtekať z dýchacích ciest. Zabraňuje jazyk, aby zapadol. Používaj pri bezvedomom zranenom s prítomným dýchaním a pulzom.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ S4 HRUDNÍK ═══════════════════════════════ -->
+    <div class="section" id="s4">
+      <div class="sec-header">
+        <div class="sec-num">04</div>
+        <div class="sec-title">
+          <h2>Ošetrenie Poranení Hrudníka</h2>
+          <p>TÉMA 4 — CHEST INJURIES</p>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-header" onclick="toggleAcc(this)">Anatómia — mechanizmus dýchania <span class="acc-arrow">▼</span></div>
+        <div class="acc-body">
+          <div class="card-grid">
+            <div class="card">
+              <h3>Pleura</h3>
+              <ul>
+                <li><strong>Pohrudnica</strong> (pleura parietalis) — vystiela vnút. stenu hrudníka</li>
+                <li><strong>Popľúcnica</strong> (pleura visceralis) — obaľuje pľúcne laloky</li>
+                <li><strong>Pleurálna dutina</strong> — priestor medzi nimi, vyplnený tekutinou s podtlakom</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Mechanizmus</h3>
+              <ul>
+                <li>Nádych = aktívny (dýchacie svaly zväčšia objem hrudníka)</li>
+                <li>Výdych = pasívny</li>
+                <li>Podtlak v pleurálnej dutine = pľúca sa rozťahujú s hrudníkom</li>
+                <li>Fyziologický počet dychov: <strong>12–16/min</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h4 class="subsec">Pneumotorax</h4>
+      <div class="card-grid">
+        <div class="card">
+          <h3>Traumatický pneumotorax</h3>
+          <p>Vzduch vstúpi do pleurálnej dutiny → stráca sa podtlak → pľúca kolabujú. Pri zachovanej funkcii aspoň jednej strany pľúc <strong>nie je bezprostredne život ohrozujúci</strong>.</p>
+          <ul>
+            <li><strong>Otvorený:</strong> strelné, bodné poranenie, šrapnel</li>
+            <li><strong>Zatvorený:</strong> tupé poranenie → zlomenina rebier → perforácia pľúc</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Tenzný pneumotorax 🚨</h3>
+          <p>Ventilový mechanizmus → vzduch sa hromadí v pleurálnej dutine → vytlačuje srdce a zdravé pľúca. <strong>Život ohrozujúci stav!</strong></p>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-header" onclick="toggleAcc(this)">Príznaky otvoreného poranenia hrudníka <span class="acc-arrow">▼</span></div>
+        <div class="acc-body">
+          <ul class="content-list">
+            <li>Viditeľná rana po projektile / bodnom poranení, z rany môže unikať spenená krv</li>
+            <li>Bolesť v hrudi pri dýchaní, kašeľ, vykašliavanie krvi</li>
+            <li>Ťažké zrýchlené a namáhavé dýchanie — dýchavičnosť</li>
+            <li>Postihnutá časť sa nedvíha ako zdravá</li>
+            <li>Dýchanie sprevádzané syčaním a pískaním</li>
+            <li>Zrýchlený pulz, zmodralé pery/prsty/nechty (hypoxia)</li>
+            <li>Studená vlhká koža, šok, bezvedomie</li>
+          </ul>
+        </div>
+      </div>
+
+      <h4 class="subsec">Ošetrenie otvoreného poranenia hrudníka</h4>
+      <ol class="steps">
+        <li><span class="step-num">1</span>Prezri dôkladne — vždy možnosť viacnásobného poranenia</li>
+        <li><span class="step-num">2</span>Zaisti prístup k rane (rozrež uniformu ak treba)</li>
+        <li><span class="step-num">3</span>Pri strelnom poranení — skontroluj výstupnú ranu</li>
+        <li><span class="step-num">4</span>Kus oblečenia v rane <strong>neodstraňuj</strong> — odstrihni len okolie</li>
+        <li><span class="step-num">5</span>Prekry ranu <strong>vzduchotesným materiálom</strong> — HyFin/Ashermann náplasť alebo obal z obväzu, izotermická fólia (presah 5 cm cez okraje, prelepiť leukoplastom)</li>
+        <li><span class="step-num">6</span>Ak je možné — požiadaj zraneného aby vydýchol pred prekrytím rany</li>
+        <li><span class="step-num">7</span>Ulož do stabilizovanej polohy na boku — <strong>poranená strana dole</strong></li>
+        <li><span class="step-num">8</span>Sleduj príznaky tenzného pneumotoraxu</li>
+        <li><span class="step-num">9</span>Zabezpeč odsun</li>
+      </ol>
+
+      <h4 class="subsec">Príznaky tenzného pneumotoraxu</h4>
+      <div class="box box-red">
+        <div class="box-title">🚨 ŽIVOT OHROZUJÚCI STAV</div>
+        <ul>
+          <li>Zhoršujúce sa, zrýchlené a namáhavé dýchanie</li>
+          <li>Syčanie a pískanie pri dýchaní</li>
+          <li>Zmodralé pery, prsty, nechty (hypoxia)</li>
+          <li>Nepokoj, úzkosť, panika</li>
+          <li>Rozšírené krčné cievy, viditeľne vychýlená priedušnica k zdravej strane</li>
+          <li>Zrýchlený slabý nitkovitý pulz, studená vlhká koža</li>
+          <li>Šok → bezvedomie</li>
+        </ul>
+      </div>
+
+      <h4 class="subsec">Dekompresia hrudníka</h4>
+      <div class="box box-orange">
+        <div class="box-title">⚠️ INDIKÁCIA</div>
+        <p>Ak sa prejavujú príznaky tenzného pneumotoraxu — vykonaj <strong>neodkladne!</strong></p>
+      </div>
+      <ol class="steps">
+        <li><span class="step-num">1</span>Ulož zraneného na chrbát (ak je možné)</li>
+        <li><span class="step-num">2</span>Priprav materiál (dekompresná ihla/katéter)</li>
+        <li><span class="step-num">3</span>Lokalizuj miesto: <strong>2. medzirebrový priestor, stredná klavikulárna čiara, postihnutá strana</strong> (tesne nad 3. rebrom)</li>
+        <li><span class="step-num">4</span>Dezinfikuj miesto (ak je čas)</li>
+        <li><span class="step-num">5</span>Aplikuj dekompresnú ihlu pod <strong>90° uhlom</strong> — zasúvaj aj s katétrom až po kónus (pocítiš puknutie + syčanie)</li>
+        <li><span class="step-num">6</span>Jednou rukou drž katéter, druhou opatrne vyber ihlu</li>
+        <li><span class="step-num">7</span>Zaistiť leukoplastom — <strong>NIKDY neprekrývaj katéter!</strong></li>
+        <li><span class="step-num">8</span>Monitoruj stav — stav zraneného by sa mal prudko zlepšiť</li>
+      </ol>
+      <div class="box box-blue">
+        <div class="box-title">ℹ️ ALTERNATÍVNE MIESTO VPICHU</div>
+        <p>Ak nie je možná punkcia na strednej klavikulárnej čiare → <strong>4. alebo 5. medzirebrový priestor, predná axilárna čiara</strong>. Postup je rovnaký.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ S5 ŠOK ═══════════════════════════════ -->
+    <div class="section" id="s5">
+      <div class="sec-header">
+        <div class="sec-num">05</div>
+        <div class="sec-title">
+          <h2>Šok</h2>
+          <p>TÉMA 5 — SHOCK</p>
+        </div>
+      </div>
+
+      <div class="box box-red">
+        <div class="box-title">🚨 Šok = stav bezprostredne ohrozujúci život</div>
+      </div>
+
+      <div class="card-grid triple">
+        <div class="card">
+          <h3>Hypovolemický</h3>
+          <p>Nedostatočný objem cirkulujúcej krvi. <strong>Príčiny:</strong> vnútorné/vonkajšie krvácanie, popáleniny, dehydratácia.</p>
+        </div>
+        <div class="card">
+          <h3>Kardiogénny</h3>
+          <p>Zlyhanie srdcovej funkcie ako pumpy.</p>
+        </div>
+        <div class="card">
+          <h3>Distribučný / Obštrukčný</h3>
+          <p>Porucha distribúcie krvi alebo mechanická obštrukcia krvného obehu.</p>
+        </div>
+      </div>
+
+      <h4 class="subsec">Príznaky šoku</h4>
+      <div class="card-grid">
+        <div class="card">
+          <h3>Klinické príznaky</h3>
+          <ul>
+            <li>Zhoršenie vedomia, zmätenosť</li>
+            <li>Zrýchlený slabý pulz</li>
+            <li>Ťažké, zrýchlené dýchanie</li>
+            <li>Vlhká, studená koža</li>
+            <li>Nevoľnosť, zvracanie</li>
+            <li>Pocit smädu</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>PRAVIDLO „5 T"</h3>
+          <div class="acronym-box" style="margin:0; flex-direction:column; gap:4px;">
+            <div class="acronym-item"><span class="acronym-letter">T</span><span class="acronym-text">icho — upokoj, hýb čo najmenej</span></div>
+            <div class="acronym-item"><span class="acronym-letter">T</span><span class="acronym-text">eplo — izotermická fólia (prevencia trasu)</span></div>
+            <div class="acronym-item"><span class="acronym-letter">T</span><span class="acronym-text">ekutiny — NEDOVOLIŤ piť! Len ovlažiť pery</span></div>
+            <div class="acronym-item"><span class="acronym-letter">T</span><span class="acronym-text">íšenie bolesti — imobilizácia</span></div>
+            <div class="acronym-item"><span class="acronym-letter">T</span><span class="acronym-text">ransport — protišoková poloha (DK 30–50 cm vyššie)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="box box-orange">
+        <div class="box-title">⚠️ PREVENCIA HYPOTERMIE</div>
+        <p>Svalová triaška spotrebúva kyslík. <strong>Zabaľ zraneného do izotermickej fólie</strong> vždy, ak hrozí hypotermia (popáleniny &gt;20% povrchu tela, krvácajúce zranenia).</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ S6 OSTATNÉ ═══════════════════════════════ -->
+    <div class="section" id="s6">
+      <div class="sec-header">
+        <div class="sec-num">06</div>
+        <div class="sec-title">
+          <h2>Ostatné Poranenia</h2>
+          <p>TÉMA 6 — OTHER INJURIES</p>
+        </div>
+      </div>
+
+      <h4 class="subsec">Popáleniny</h4>
+      <table>
+        <thead><tr><th>Stupeň</th><th>Postihnutie</th><th>Vzhľad</th><th>Bolesť</th></tr></thead>
+        <tbody>
+          <tr><td>1. stupeň</td><td>Vrchná vrstva pokožky</td><td>Začervenanie</td><td>Bolestivá</td></tr>
+          <tr><td>2. stupeň</td><td>Povrch. + stredne hlboké vrstvy</td><td>Pľuzgiere, tmavočervená–biela–žltá</td><td>Veľmi bolestivá</td></tr>
+          <tr><td>3. stupeň</td><td>Všetky vrstvy kože</td><td>Pľuzgiere, príškvary, biela/hnedá</td><td>Nebolestivá</td></tr>
+          <tr><td>4. stupeň</td><td>Tuk, svaly, kosti</td><td>Uhľovatenie, hnedá/čierna</td><td>Nebolestivá</td></tr>
+        </tbody>
+      </table>
+      <div class="box box-orange">
+        <div class="box-title">⚠️ PRVÁ POMOC PRI POPÁLENINÁCH</div>
+        <ul>
+          <li>Prekryj čistým (sterilným) krytím</li>
+          <li>Priškvarený odev <strong>NEODSTRAŇUJ</strong></li>
+          <li>Okamžite odstráň: hodinky, náramky, prstene, retiazky, topánky</li>
+          <li>Popáleniny tváre a krku <strong>NEZAKRÝVAJ</strong></li>
+          <li>&gt;20% povrchu tela → izotermická fólia (prevencia hypotermie)</li>
+          <li>Popáleninový šok: riziko už pri 15% postihnutého povrchu</li>
+          <li>Pri popáleninách tváre → monitoruj dýchacie cesty (inhalačné poranenie!)</li>
+        </ul>
+      </div>
+
+      <h4 class="subsec">Zlomeniny a Vykĺbenia</h4>
+      <div class="accordion">
+        <div class="acc-header" onclick="toggleAcc(this)">Typy zlomenín a prvá pomoc <span class="acc-arrow">▼</span></div>
+        <div class="acc-body">
+          <table>
+            <thead><tr><th>Typ</th><th>Príznaky</th><th>Postup</th></tr></thead>
+            <tbody>
+              <tr><td>Zatvorená zlomenina</td><td>Bolesť, opuch, deformita</td><td>Imobilizácia, protišokové opatrenia</td></tr>
+              <tr><td>Vykĺbenie</td><td>Bolesť, deformita kĺbu</td><td>Imobilizácia, <strong>NEVYMIEŇAJ</strong> polohu</td></tr>
+              <tr><td>Otvorená zlomenina</td><td>Porušenie kože, trčiace kosti, krvácanie</td><td>Turniket / tlakový obväz, imobilizácia, <strong>kosť nezatláčaj</strong></td></tr>
+            </tbody>
+          </table>
+          <p><em>Imobilizácia: cez kĺby <strong>nad aj pod</strong> postihnutým miestom.</em></p>
+        </div>
+      </div>
+
+      <h4 class="subsec">Poranenie oka</h4>
+      <div class="box box-blue">
+        <div class="box-title">ℹ️ PRVÁ POMOC</div>
+        <ul>
+          <li>Cudzie telesá z oka <strong>NEODSTRAŇUJ</strong></li>
+          <li>Šetrne prekryj čistým/sterilným krytím</li>
+          <li>Pri poranení jedného oka → počas odsunu zakry <strong>obidve oči</strong> (zabraní pohybu poranený s neporanením)</li>
+        </ul>
+      </div>
+
+      <h4 class="subsec">Hypotermia</h4>
+      <div class="box box-green">
+        <div class="box-title">✅ PREVENCIA</div>
+        <ul>
+          <li>Nevystavuj zraneného vplyvom prostredia</li>
+          <li>Nahraď mokrý odev suchým (ak možné)</li>
+          <li>Zabaľ do izotermickej fólie</li>
+          <li>Ak nemáš IF → suché prikrývky alebo čokoľvek čo udrží teplo</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ S7 TRIEDENIE ═══════════════════════════════ -->
+    <div class="section" id="s7">
+      <div class="sec-header">
+        <div class="sec-num">07</div>
+        <div class="sec-title">
+          <h2>Triedenie Ranených</h2>
+          <p>TÉMA 7 — TRIAGE</p>
+        </div>
+      </div>
+
+      <div class="triage-grid">
+        <div class="triage-card p1">
+          <h3>P1 — URGENT 🔴</h3>
+          <p>Vyžaduje chirurgickú starostlivosť čo najskôr.</p>
+          <p>Poranenia DC, tváre, krku, hrudníka, brušnej dutiny; vážne poranenia nadkolennej časti DK; amputácie; popáleniny 2.+ stupňa na 15–30% povrchu; bezvedomie.</p>
+        </div>
+        <div class="triage-card p2">
+          <h3>P2 — PRIORITY 🟡</h3>
+          <p>Vyžaduje chirurgický zákrok, ale <strong>stabilný</strong> — odklad možný.</p>
+          <p>Poranenia DK; otvorené zlomeniny dlhých kostí; popáleniny do 15% povrchu tela.</p>
+        </div>
+        <div class="triage-card p3">
+          <h3>P3 — ROUTINE 🟢</h3>
+          <p>Ľahšie zranenia — nekomplikované zlomeniny, ľahké popáleniny menšieho rozsahu.</p>
+        </div>
+        <div class="triage-card p4">
+          <h3>P1 HOLD — EXPECTANT ⬛</h3>
+          <p>Žije, ale mnohopočetné alebo rozsiahle poranenia — minimálna šanca na prežitie. Prednosť majú P1 so šancou na prežitie.</p>
+        </div>
+      </div>
+
+      <div class="box box-orange">
+        <div class="box-title">⚠️ NATO EVAKUAČNÉ KATEGÓRIE</div>
+        <table style="margin:0">
+          <thead><tr><th>Kategória</th><th>Evakuácia</th></tr></thead>
+          <tbody>
+            <tr><td>URGENT (P1)</td><td>Do <strong>1 hodiny</strong></td></tr>
+            <tr><td>PRIORITY (P2)</td><td>Do <strong>4 hodín</strong></td></tr>
+            <tr><td>ROUTINE (P3)</td><td>Do <strong>24 hodín</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ S8 TCCC KARTA ═══════════════════════════════ -->
+    <div class="section" id="s8">
+      <div class="sec-header">
+        <div class="sec-num">08</div>
+        <div class="sec-title">
+          <h2>TCCC Karta a MEDEVAC</h2>
+          <p>TÉMA 8 — DOCUMENTATION & EVACUATION</p>
+        </div>
+      </div>
+
+      <div class="box box-blue">
+        <div class="box-title">ℹ️ TCCC KARTA</div>
+        <p>Zaznamenáva stav zraneného priamo na mieste. Poskytuje informácie zdravotníckemu personálu v nemocnici. BZ vypĺňa len <strong>vyznačené polia</strong> fixkou.</p>
+      </div>
+
+      <h4 class="subsec">MIST Report</h4>
+      <div class="acronym-box">
+        <div class="acronym-item"><span class="acronym-letter">M</span><span class="acronym-text">echanism of Injury — mechanizmus úrazu</span></div>
+        <div class="acronym-item"><span class="acronym-letter">I</span><span class="acronym-text">njury — zranenie</span></div>
+        <div class="acronym-item"><span class="acronym-letter">S</span><span class="acronym-text">igns & Symptoms — príznaky</span></div>
+        <div class="acronym-item"><span class="acronym-letter">T</span><span class="acronym-text">reatments — poskytnutá pomoc</span></div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Čo BZ vypĺňa</h3>
+          <ul>
+            <li>Triedenie (P1/P2/P3)</li>
+            <li>Mechanizmus zranenia</li>
+            <li>Miesto zranenia (na figuríne)</li>
+            <li>Fyziologické funkcie (pulz, TK, dych, O₂sat, AVPU, bolesť)</li>
+            <li>Liečba C: turniket (typ, čas), tlakový obväz, hemostatikum</li>
+            <li>Liečba A: NPA (intaktné DC / nosný vzduchovod)</li>
+            <li>Liečba B: ihlová dekompresia, hrudníkové krytie</li>
+            <li>Meno a priezvisko ošetrujúceho</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Čo BZ NEVYPĹŇA</h3>
+          <ul>
+            <li>CRIC (krikothyroidotómia) — len CLS Úroveň 2</li>
+            <li>Junctionálny turniket</li>
+            <li>ET-tube, SGA, intubácia</li>
+            <li>Hrudná drenáž</li>
+            <li>Tekutiny a krvné produkty (podávanie)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box box-orange">
+        <div class="box-title">⚠️ AKTUALIZÁCIA KARTY</div>
+        <p>V tabuľke "Signs and Symptoms" aktualizuj údaje každých <strong>20–30 minút</strong>. Pri náhlej výraznej zmene stavu — ihneď!</p>
+      </div>
+
+      <h4 class="subsec">9-LINER MEDEVAC</h4>
+      <div class="accordion">
+        <div class="acc-header" onclick="toggleAcc(this)">9-Liner — podrobnosti (pre BZ dôležité línie 3, 4, 5) <span class="acc-arrow">▼</span></div>
+        <div class="acc-body">
+          <table>
+            <thead><tr><th>Línia</th><th>Obsah</th><th>Príklad</th></tr></thead>
+            <tbody>
+              <tr><td>3</td><td>Počet pacientov podľa priority</td><td>2 URGENT, 2 PRIORITY</td></tr>
+              <tr><td>4</td><td>Vybavenie potrebné pre evakuačnú jednotku</td><td>2 nosidlá</td></tr>
+              <tr><td>5</td><td>Počet chodiacich (A-Alpha) a ležiacich (L-Lima)</td><td>2 Alpha, 2 Lima</td></tr>
+            </tbody>
+          </table>
+          <p><em>Línie 1, 2, 6–9 odovzdáva veliteľ družstva. Celý prenos správy by nemal trvať dlhšie ako <strong>25 sekúnd</strong>.</em></p>
+        </div>
+      </div>
+
+      <h4 class="subsec">Slovník anglických výrazov</h4>
+      <div class="accordion">
+        <div class="acc-header" onclick="toggleAcc(this)">Medicínska terminológia (EN/SK) <span class="acc-arrow">▼</span></div>
+        <div class="acc-body">
+          <table>
+            <thead><tr><th>Anglicky</th><th>Slovensky</th></tr></thead>
+            <tbody>
+              <tr><td>GSW — Gun Shot Wound</td><td>Strelné poranenie</td></tr>
+              <tr><td>Tourniquet</td><td>Turniket / škrtidlo</td></tr>
+              <tr><td>Pressure dressing</td><td>Tlakový obväz</td></tr>
+              <tr><td>Hemostatic dressing</td><td>Hemostatikum</td></tr>
+              <tr><td>NPA — Nasopharyngeal Airway</td><td>Nosný vzduchovod</td></tr>
+              <tr><td>Needle decompression</td><td>Ihlová dekompresia hrudníka</td></tr>
+              <tr><td>Chest Seal</td><td>Krytie hrudníka</td></tr>
+              <tr><td>Splint</td><td>Dlaha</td></tr>
+              <tr><td>Litter / Ambulatory</td><td>Ležiaci / Chodiaci</td></tr>
+              <tr><td>Amputation</td><td>Amputácia</td></tr>
+              <tr><td>Fracture</td><td>Zlomenina</td></tr>
+              <tr><td>MVC — Motor Vehicle Collision</td><td>Autonehoda</td></tr>
+              <tr><td>IED</td><td>Improvizovaný výbušný systém</td></tr>
+              <tr><td>Blast</td><td>Výbuch</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ S9 CUF ═══════════════════════════════ -->
+    <div class="section" id="s9">
+      <div class="sec-header">
+        <div class="sec-num">09</div>
+        <div class="sec-title">
+          <h2>Fáza 1 — Starostlivosť Pod Paľbou</h2>
+          <p>TÉMA 9 — CARE UNDER FIRE (CUF)</p>
+        </div>
+      </div>
+
+      <div class="box box-red">
+        <div class="box-title">🚨 ZÁSADNÉ PRAVIDLO</div>
+        <p>Bod 9-3 (zhodnotenie + zaistenie krvácania) nesmie trvať viac ako <strong>2 MINÚTY</strong>. Primárna povinnosť je plniť bojovú úlohu.</p>
+      </div>
+
+      <h4 class="subsec">Postup v CUF fáze</h4>
+      <ol class="steps">
+        <li><span class="step-num">1</span><strong>Získaj informácie</strong> — od veliteľa, spolubojovníka alebo si priamym svedkom. Začínaš vždy s vedomím veliteľa.</li>
+        <li><span class="step-num">2</span><strong>Chráň seba</strong> — neohrozuj vlastný život a zdravie</li>
+        <li><span class="step-num">3</span><strong>Preskúmaj priestor</strong> — streľba, výbušné systémy, budovy</li>
+        <li><span class="step-num">4</span><strong>Komunikuj so zraneným</strong> — inštruuj k svojpomoci, turniketu, bezpečiu</li>
+        <li><span class="step-num">5</span><strong>Požiadaj o kryciu paľbu</strong> — ideálne dvaja príslušníci na krytie</li>
+        <li><span class="step-num">6</span><strong>Presuň sa k zranenému</strong> najbezpečnejšou cestou</li>
+        <li><span class="step-num">7</span><strong>Rýchle hodnotenie</strong> — krvácanie, vedomie, dýchanie (MAX 2 min!)</li>
+        <li><span class="step-num">8</span><strong>Zaisti masívne krvácanie</strong> — turniket na uniformu, najvyššie možné miesto</li>
+        <li><span class="step-num">9</span><strong>Presuň zraneného do bezpečia</strong> + zbraň zraneného</li>
+      </ol>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>✅ Pod paľbou ROBÍŠ</h3>
+          <ul>
+            <li>Turniket pri amputácii/masívnom krvácaní končatiny</li>
+            <li>Odsun z palebnej zóny</li>
+            <li>Komunikácia s veliteľom</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🚫 Pod paľbou NEROBÍŠ</h3>
+          <ul>
+            <li>KPR počas paľby</li>
+            <li>Ošetrovanie ľahkého krvácania</li>
+            <li>Ošetrovanie otvoreného poranenia hrudníka</li>
+            <li>Zranený v bezvedomí, nedýcha → pomoc neposkytuj</li>
+          </ul>
+        </div>
+      </div>
+
+      <h4 class="subsec">Kedy NEPOSKYTOVAŤ starostlivosť pod paľbou</h4>
+      <div class="box box-orange">
+        <div class="box-title">⚠️ ZASTAVIŤ POMOC AK:</div>
+        <ul>
+          <li>Váš vlastný život je v bezprostrednom nebezpečenstve</li>
+          <li>V okolí sú iní zranení s vyššou prioritou</li>
+          <li>Zranený nedýcha, nemá pulz a nehýbe sa</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ S10 TFC ═══════════════════════════════ -->
+    <div class="section" id="s10">
+      <div class="sec-header">
+        <div class="sec-num">10</div>
+        <div class="sec-title">
+          <h2>Fáza 2 — Taktická Starostlivosť v Poli</h2>
+          <p>TÉMA 10 — TACTICAL FIELD CARE (TFC)</p>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Scenár 1: Počas boja</h3>
+          <p>Po presune do bezpečia mimo paľbu (po CUF fáze). Situácia sa môže kedykoľvek vrátiť do CUF.</p>
+        </div>
+        <div class="card">
+          <h3>Scenár 2: Mimo bojovej situácie</h3>
+          <p>Zranenie pri nebojovej činnosti, alebo nájdení po skončení boja. Ihneď TFC bez CUF.</p>
+        </div>
+      </div>
+
+      <div class="box box-orange">
+        <div class="box-title">⚠️ PRED ZAČIATKOM TFC</div>
+        <p><strong>NASAĎ RUKAVICE!</strong> Ešte raz skontroluj prítomnosť život ohrozujúceho krvácania (C)!</p>
+      </div>
+
+      <h4 class="subsec">AVPU — hodnotenie vedomia</h4>
+      <div class="acronym-box">
+        <div class="acronym-item"><span class="acronym-letter">A</span><span class="acronym-text">LERT — pri vedomí</span></div>
+        <div class="acronym-item"><span class="acronym-letter">V</span><span class="acronym-text">OICE RESPONSIVE — reaguje na výzvu</span></div>
+        <div class="acronym-item"><span class="acronym-letter">P</span><span class="acronym-text">AIN RESPONSIVE — reaguje na bolesť</span></div>
+        <div class="acronym-item"><span class="acronym-letter">U</span><span class="acronym-text">NRESPONSIVE — nereaguje</span></div>
+      </div>
+
+      <h4 class="subsec">Postup TFC — krok za krokom</h4>
+      <ol class="steps">
+        <li><span class="step-num">A</span><strong>Dýchacie cesty:</strong> ak pri vedomí a normálne dýcha → žiadna akcia. Ak bezvedomie → NPA, poloha na chrbte, KPR ak treba</li>
+        <li><span class="step-num">B</span><strong>Otvorené poranenie hrudníka:</strong> vzduchotesné krytie (presah 5 cm), poloha poranenú stranou dole, sleduj tenzný pneumotorax</li>
+        <li><span class="step-num">C</span><strong>Krvácanie — prehodnotenie turniketu:</strong> nový priamo na kožu 5 cm nad ranu, odober starý; QuikClot pri slabinách/podpažii</li>
+        <li><span class="step-num">C</span><strong>Ostatné krvácanie:</strong> ošetri menej závažné zdroje</li>
+        <li><span class="step-num">+</span><strong>Ostatné poranenia:</strong> brucho len prekry (nevytláčaj vnútornosti!), zlomeniny imobilizuj, popáleniny 2/3° sterilné krytie</li>
+        <li><span class="step-num">M</span><strong>Monitorovanie:</strong> AVPU každých 15–20 min, dokumentuj do TCCC karty, pripin na uniformu</li>
+      </ol>
+
+      <div class="box box-red">
+        <div class="box-title">🚨 TURNIKET — ČASOVÉ LIMITY</div>
+        <ul>
+          <li>Prehodnocuj potrebu každú hodinu</li>
+          <li>Plánovaný odsun &gt; 2 hodiny → hľadaj alternatívu</li>
+          <li><strong>Po 6+ hodinách NESMIEŠ ZLOŽIŤ</strong> — iba zdravotník/lekár!</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ S11 TEC ═══════════════════════════════ -->
+    <div class="section" id="s11">
+      <div class="sec-header">
+        <div class="sec-num">11</div>
+        <div class="sec-title">
+          <h2>Fáza 3 — Starostlivosť Počas Odsunu</h2>
+          <p>TÉMA 11 — TACTICAL EVACUATION CARE (TEC)</p>
+        </div>
+      </div>
+
+      <table>
+        <thead><tr><th>Typ odsunu</th><th>Popis</th></tr></thead>
+        <tbody>
+          <tr><td><strong>CASEVAC</strong><br>Casualty Evacuation</td><td>Presun nezdravotníckym pozemným alebo leteckým prostriedkom. BZ sa môže zúčastniť so súhlasom veliteľa.</td></tr>
+          <tr><td><strong>MEDEVAC</strong><br>Medical Evacuation</td><td>Presun s <strong>prítomnosťou zdravotníckeho personálu</strong> zabezpečujúceho starostlivosť počas transportu.</td></tr>
+          <tr><td><strong>Predsunutý MEDEVAC</strong></td><td>Odsun z bojiska do zdravotníckeho zariadenia s prítomným zdravotníckym personálom.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="box box-green">
+        <div class="box-title">✅ POČAS ODSUNU</div>
+        <ul>
+          <li>Pokračuj v monitorovaní (AVPU, dýchanie, pulz)</li>
+          <li>Udržiavaj TCCC kartu aktuálnu</li>
+          <li>Sleduj tenzný pneumotorax (po dekompresiách)</li>
+          <li>Dodržiavaj protišokové opatrenia (5 T)</li>
+          <li>Informuj prijímajúci zdravotnícky personál (MIST report)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ S12 KRIKO ═══════════════════════════════ -->
+    <div class="section" id="s12">
+      <div class="sec-header">
+        <div class="sec-num">12</div>
+        <div class="sec-title">
+          <h2>Chirurgické Zabezpečenie DC</h2>
+          <p>TÉMA 12 — SURGICAL AIRWAY / CRICOTHYROIDOTOMY</p>
+        </div>
+      </div>
+
+      <div class="box box-red">
+        <div class="box-title">🚨 ÚROVEŇ 2 — Indikácie</div>
+        <ul>
+          <li>Povaha poranení spôsobila obštrukciu DC alebo hrozí jej vznik (vážne poranenia tváre, krku, horných DC)</li>
+          <li>Ostatné spôsoby spriechodnenia DC (NPA) boli neúčinné alebo ich nebolo možné vykonať</li>
+        </ul>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Horné DC</h3>
+          <ul>
+            <li>Nosová dutina</li>
+            <li>Nosohltan</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Dolné DC</h3>
+          <ul>
+            <li>Hrtan</li>
+            <li>Priedušnica (trachea)</li>
+            <li>Priedušky a priedušinky</li>
+            <li>Pľúca</li>
+          </ul>
+        </div>
+      </div>
+
+      <h4 class="subsec">Súprava QuickTrach II — postup</h4>
+      <ol class="steps">
+        <li><span class="step-num">1</span>Nasaď rukavice</li>
+        <li><span class="step-num">2</span>Ulož zraneného na chrbát, zaistiť stabilnú pozíciu krku — zakloniť hlavu, podložiť krk a ramená zrolovaným odevom</li>
+        <li><span class="step-num">3</span>Priprav materiál — uisti sa, že v tenkostennom balóniku nie je vzduch</li>
+        <li><span class="step-num">4</span>Ľavou rukou fixuj hrtan palcom a ukazovákom, nahmataj krikothyroidálnu membránu (medzi štítnou a prstencovou chrupavkou). Dezinfikuj.</li>
+        <li><span class="step-num">5</span>Pevne uchop QuickTrach, vykonaj punkciu pod <strong>90°</strong></li>
+        <li><span class="step-num">6</span>Skontroluj pomocou striekačky (aspiruj) — bezproblémová aspirácia = správne zavedenie. Zmeň uhol na <strong>60°</strong>, zasúvaj až po poistku (stopper)</li>
+        <li><span class="step-num">7</span>Odstráň poistku — opatrne, aby nedošlo k poškodeniu trachey</li>
+        <li><span class="step-num">8</span>Drž ihlu so striekačkou pevne, zasúvaj len kanylu až po fixačnú pásku — zároveň vysúvaj ihlu (katéter zostáva)</li>
+        <li><span class="step-num">9</span>Striekačkou aplikuj vzduch do tenkostenného balónika (utesní tracheu)</li>
+        <li><span class="step-num">10</span>Zaistiť kanylu fixačnou páskou</li>
+        <li><span class="step-num">11</span>Pripoj tubus na 15 mm konektor → AmbuVak (ak k dispozícii)</li>
+        <li><span class="step-num">12</span>Pokračuj s ventiláciou</li>
+      </ol>
+
+      <div class="box box-orange">
+        <div class="box-title">⚠️ AK ASPIRÁCIA NEÚSPEŠNÁ</div>
+        <p>Príčinou môže byť tučný krk. Odstráň poistku a opatrne zasúvaj ihlu za súčasného aspirácie až do úspešného zavedenia.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ S13 IV ═══════════════════════════════ -->
+    <div class="section" id="s13">
+      <div class="sec-header">
+        <div class="sec-num">13</div>
+        <div class="sec-title">
+          <h2>Intravenózny Prístup</h2>
+          <p>TÉMA 13 — IV ACCESS / PERIPHERAL CANNULATION</p>
+        </div>
+      </div>
+
+      <div class="box box-blue">
+        <div class="box-title">ℹ️ ÚČEL</div>
+        <p>Zabezpečenie náhrady cirkulujúceho objemu tekutín pri hypovolemickom šoku. Zaisti I.V. prístup <strong>aj keď šok ešte NIE JE prítomný</strong> — umožní zdravotníckemu personálu rýchle zahájenie liečby.</p>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Potrebný materiál</h3>
+          <ul>
+            <li>Kanyla 18–20 G</li>
+            <li>Škrtidlo</li>
+            <li>Dezinfekčný tampón</li>
+            <li>Náplasť (Leukoplast, Saniplast)</li>
+            <li>Rukavice</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Výber miesta vpichu</h3>
+          <p>Povrchové žily na rukách alebo nohách (kubitálna jamka a okolie sú preferované).</p>
+        </div>
+      </div>
+
+      <h4 class="subsec">Postup kanylácie periférnej žily</h4>
+      <ol class="steps">
+        <li><span class="step-num">1</span>Nasaď škrtidlo nad kubitálnu jamku</li>
+        <li><span class="step-num">2</span>Nájdi najlepšiu dostupnú žilu — povrchové žily rúk alebo nôh</li>
+        <li><span class="step-num">3</span>Dezinfikuj miesto vpichu (ak možné)</li>
+        <li><span class="step-num">4</span>Zaveď kanylu do žily pod uhlom <strong>30°</strong> — správne zavedenie = krv v kónuse</li>
+        <li><span class="step-num">5</span>Uvoľni škrtidlo</li>
+        <li><span class="step-num">6</span>Opatrne vytiahni ihlu — katéter zostáva na mieste</li>
+        <li><span class="step-num">7</span>Po vytiahnutí ihly zatlač prstom na žilu nad miestom vpichu (zabraní vytekaniu krvi)</li>
+        <li><span class="step-num">8</span>Uzavri katéter uzáverom</li>
+        <li><span class="step-num">9</span>Zaistiť katéter náplasťou</li>
+      </ol>
+    </div>
+
+    <!-- ═══════════════════════════════ QUIZ 1 — ODBORNÁ ═══════════════════════════════ -->
+    <div class="section" id="q1">
+      <div class="sec-header">
+        <div class="sec-num">Q1</div>
+        <div class="sec-title">
+          <h2>Test — Odborná Časť</h2>
+          <p>TÉMY 1–8 // 15 OTÁZOK</p>
+        </div>
+      </div>
+      <div id="quiz1-container"></div>
+    </div>
+
+    <!-- ═══════════════════════════════ QUIZ 2 — TAKTICKÁ ═══════════════════════════════ -->
+    <div class="section" id="q2">
+      <div class="sec-header">
+        <div class="sec-num">Q2</div>
+        <div class="sec-title">
+          <h2>Test — Taktická Časť</h2>
+          <p>TÉMY 9–11 // 12 OTÁZOK</p>
+        </div>
+      </div>
+      <div id="quiz2-container"></div>
+    </div>
+
+    <!-- ═══════════════════════════════ QUIZ 3 — ÚROVEŇ 2 ═══════════════════════════════ -->
+    <div class="section" id="q3">
+      <div class="sec-header">
+        <div class="sec-num">Q3</div>
+        <div class="sec-title">
+          <h2>Test — Úroveň 2</h2>
+          <p>TÉMY 12–13 // 10 OTÁZOK</p>
+        </div>
+      </div>
+      <div id="quiz3-container"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── SECTION → GROUP & LABEL MAP ──
+var SECTION_META = {
+  s0:  { group: 'g0', label: 'Úvod a Prehľad' },
+  s1:  { group: 'g1', label: 'T1 — Úloha bojového záchranára' },
+  s2:  { group: 'g1', label: 'T2 — Krvácanie a prvá pomoc' },
+  s3:  { group: 'g1', label: 'T3 — Dýchacie cesty' },
+  s4:  { group: 'g1', label: 'T4 — Poranenia hrudníka' },
+  s5:  { group: 'g1', label: 'T5 — Šok' },
+  s6:  { group: 'g1', label: 'T6 — Ostatné poranenia' },
+  s7:  { group: 'g1', label: 'T7 — Triedenie ranených' },
+  s8:  { group: 'g1', label: 'T8 — TCCC Karta a MEDEVAC' },
+  s9:  { group: 'g2', label: 'T9 — Starostlivosť pod paľbou' },
+  s10: { group: 'g2', label: 'T10 — Taktická starostlivosť v poli' },
+  s11: { group: 'g2', label: 'T11 — Starostlivosť počas odsunu' },
+  s12: { group: 'g3', label: 'T12 — Chirurgické zabezpečenie DC' },
+  s13: { group: 'g3', label: 'T13 — Intravenózny prístup' },
+  q1:  { group: 'g4', label: '🎯 Test — Odborná časť' },
+  q2:  { group: 'g4', label: '🎯 Test — Taktická časť' },
+  q3:  { group: 'g4', label: '🎯 Test — Úroveň 2' }
+};
+
+var activeGroup = 'g0';
+
+// ── TOGGLE NAV GROUP ──
+function toggleNavGroup(groupId, tabEl) {
+  var panels = document.querySelectorAll('.nav-buttons-panel');
+  var tabs = document.querySelectorAll('.nav-group-tab');
+
+  if (activeGroup === groupId) {
+    // Collapse if clicking active group
+    panels.forEach(function(p) { p.classList.remove('open'); });
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+    activeGroup = null;
+    return;
+  }
+
+  panels.forEach(function(p) { p.classList.remove('open'); });
+  tabs.forEach(function(t) { t.classList.remove('active'); });
+
+  var panel = document.getElementById(groupId);
+  if (panel) panel.classList.add('open');
+  if (tabEl) tabEl.classList.add('active');
+  activeGroup = groupId;
+}
+
+// ── SHOW SECTION ──
+function showSection(id) {
+  // Hide all sections
+  document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+
+  // Show target
+  var el = document.getElementById(id);
+  if (el) { el.classList.add('active'); }
+
+  // Update all nav-btn active states
+  document.querySelectorAll('.nav-btn').forEach(function(b) {
+    b.classList.remove('active');
+    var oc = b.getAttribute('onclick') || '';
+    if (oc.indexOf("'" + id + "'") !== -1) { b.classList.add('active'); }
+  });
+
+  // Update breadcrumb
+  var meta = SECTION_META[id];
+  var crumb = document.getElementById('crumb-text');
+  if (crumb && meta) { crumb.textContent = meta.label; }
+
+  // Open correct group tab
+  if (meta) {
+    var panels = document.querySelectorAll('.nav-buttons-panel');
+    var tabs = document.querySelectorAll('.nav-group-tab');
+    panels.forEach(function(p) { p.classList.remove('open'); });
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+
+    var targetPanel = document.getElementById(meta.group);
+    if (targetPanel) targetPanel.classList.add('open');
+
+    // Activate matching tab
+    var groupIndex = { g0:0, g1:1, g2:2, g3:3, g4:4 };
+    var idx = groupIndex[meta.group];
+    var allTabs = document.querySelectorAll('.nav-group-tab');
+    if (allTabs[idx]) allTabs[idx].classList.add('active');
+    activeGroup = meta.group;
+  }
+
+  // Scroll to top of content
+  var mainEl = document.querySelector('.main');
+  if (mainEl) { mainEl.scrollTop = 0; }
+  window.scrollTo(0, 0);
+
+  // Init quizzes
+  if (id === 'q1') initQuiz('quiz1');
+  if (id === 'q2') initQuiz('quiz2');
+  if (id === 'q3') initQuiz('quiz3');
+}
+
+function toggleAcc(header) {
+  header.classList.toggle('open');
+  var body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+</script>
+
+<script>
+// ── QUIZ DATA ──
+var QUIZZES = {};
+
+QUIZZES['quiz1'] = {
+  containerId: 'quiz1-container',
+  questions: [
+    {
+      q: "Čo znamená skratka TCCC?",
+      opts: ["Tactical Combat Casualty Care","Technical Combat Casualty Control","Tactical Combat Casualty Control","Total Combat Care Concept"],
+      ans: 0,
+      exp: "TCCC = Tactical Combat Casualty Care — Taktická starostlivosť o zranených v boji. Je to vojenská verzia civilnej prednemocničnej urgentnej zdravotnej starostlivosti."
+    },
+    {
+      q: "Aký je správny algoritmus postupu pri ošetrovaní podľa CABC/MARCH?",
+      opts: ["Dýchanie → Krvácanie → DC → Šok","Krvácanie → DC → Dýchanie → Krvobeh","DC → Krvácanie → Dýchanie → Krvobeh","Šok → Krvácanie → DC → Dýchanie"],
+      ans: 1,
+      exp: "Správny postup: C (Catastrophic Bleeding) → A (Airways) → B (Breathing) → C (Circulation). Masívne krvácanie je vždy priorita číslo 1."
+    },
+    {
+      q: "O koľko percent môže správne poskytnutie CLS znížiť mortality na bojisku?",
+      opts: ["5–8 %","10–12 %","15–18 %","20–25 %"],
+      ans: 2,
+      exp: "Podľa skúseností armád NATO môže správne poskytnutie svojpomoci, vzájomnej pomoci a zručností BZ znížiť straty na bojisku o 15 až 18 %."
+    },
+    {
+      q: "Kde sa nachádza miesto vpichu pri dekompresihi hrudníka (primárna lokalita)?",
+      opts: ["4. medzirebrový priestor, predná axilárna čiara","2. medzirebrový priestor, stredná klavikulárna čiara","3. medzirebrový priestor, parasternálna čiara","5. medzirebrový priestor, stredná klavikulárna čiara"],
+      ans: 1,
+      exp: "Primárne miesto: 2. medzirebrový priestor (medzi 2. a 3. rebrom), stredná klavikulárna čiara, postihnutá strana. Ihla sa aplikuje tesne NAD 3. rebro pod 90°."
+    },
+    {
+      q: "Kedy sa NESMIE zaviesť nosný vzduchovod?",
+      opts: ["Pri plytkom dýchaní","Pri zlomenine rebier","Pri zlomenine hornej čeľuste alebo čierí mozgomiešny mok z nosa/uší","Pri hypotermiiy"],
+      ans: 2,
+      exp: "Nosný vzduchovod sa nezavádza ak: je zlomenina hornej čeľuste alebo viditeľné mozgové tkanivo, alebo ak z nosa/uší vyteká číra tekutina (mozgomiešny mok → zlomenina lebky)."
+    },
+    {
+      q: "Ako dlho musíš tlačiť na ranu pri použití QuikClotu?",
+      opts: ["30 sekúnd","1 minútu","3 minúty","5 minút"],
+      ans: 2,
+      exp: "Pri použití QuikClotu (hemostatikum) tlač na ranu minimálne 3 minúty pre zabezpečenie účinnej hemostázy."
+    },
+    {
+      q: "Po koľkých hodinách od nasadenia turniketu ho nemôžete sami zložiť?",
+      opts: ["Po 2 hodinách","Po 4 hodinách","Po 6 hodinách","Po 8 hodinách"],
+      ans: 2,
+      exp: "Turniket nasadený viac ako 6 hodín nesmieš zložiť — to je výlučne v kompetencii zdravotníka alebo lekára. Môže spôsobiť závažné poškodenie tkanív."
+    },
+    {
+      q: "Čo znamená skratka AVPU?",
+      opts: ["Alert, Voice, Pain, Unresponsive","Airway, Ventilation, Pulse, Unconscious","Alert, Vital, Pain, Unresolved","Airway, Voice, Pressure, Unconscious"],
+      ans: 0,
+      exp: "AVPU je stupnica hodnotenia vedomia: A-Alert (pri vedomí), V-Voice Responsive (reaguje na výzvu), P-Pain Responsive (reaguje na bolesť), U-Unresponsive (nereaguje)."
+    },
+    {
+      q: "Aká je poloha pacienta s otvoreným poranením hrudníka po ošetrení?",
+      opts: ["Na chrbte s nohami nahor","Na boku, poranená strana DOLE","Na boku, poranená strana HORE","Polosediaca poloha"],
+      ans: 1,
+      exp: "Zranený sa ukladá do stabilizovanej polohy na boku s poranenOU stranou hrudníka DOLE — to umožňuje tekutinám odtekať z neporanej strany."
+    },
+    {
+      q: "Čo je to tenzný pneumotorax?",
+      opts: ["Zlomenina rebier bez poranenia pľúc","Vzduch v pleurálnej dutine s ventilový mechanizmom — hromadí sa a tlačí na srdce a zdravé pľúca","Krvácanie do pleurálnej dutiny","Zápal pohrudnice po poranení"],
+      ans: 1,
+      exp: "Tenzný pneumotorax vzniká ventilový (záklopkovým) mechanizmom — vzduch sa dostáva do pleurálnej dutiny pri nádychu, ale pri výdychu sa uzavrie. Vzduch sa hromadí a vytláča srdce a zdravé pľúca. Je to život ohrozujúci stav."
+    },
+    {
+      q: "Ktoré triedenie (triage) zodpovedá pacientovi s otvorenými zlomeninami dlhých kostí, ktorý je stabilný?",
+      opts: ["P1 Urgent","P2 Priority","P3 Routine","P1 Hold Expectant"],
+      ans: 1,
+      exp: "P2 Priority — zranený vyžaduje chirurgický zákrok, ale je stabilný a nehrozí bezprostredné ohrozenie života. Patrí sem: poranenia DK, otvorené zlomeniny dlhých kostí, popáleniny do 15% povrchu."
+    },
+    {
+      q: "Čo robíš pri vonkajšom masívnom krvácaní z brucha?",
+      opts: ["Nasadíš turniket na brucho","Použiješ tlakový obväz alebo QuikClot, pretože turniket nie je možný","Ponecháš bez ošetrenia — čakáš na zdravotníka","Použiješ izotermickú fóliu"],
+      ans: 1,
+      exp: "Pri poraneniach kde nie je možné použiť turniket (brucho, panva, podpažie) použiješ tlakový obväz alebo adsorpčné hemostatikum QuikClot. Tlač min. 3 minúty."
+    },
+    {
+      q: "Kedy vykonáš KPR?",
+      opts: ["Vždy ak je zranený v bezvedomí","Ak zranený nedýcha a nemá hmatateľný pulz na krčnej tepne","Ak zranený dýcha plytkó a je bezvedomý","Vždy pri otvorenom poranení hrudníka"],
+      ans: 1,
+      exp: "KPR vykonáš ak zranený NEDÝCHA a NEMÁ hmatateľný pulz na krčnej tepne. KPR sa NEVYKONÁVA pri otvorenom poranení hrudníka bez snahy o nádych, ani počas paľby."
+    },
+    {
+      q: "Čo obsahuje MIST report?",
+      opts: ["Medical, Injury, Surgery, Transport","Mechanism, Injury, Signs & Symptoms, Treatments","Medical, Infection, Status, Treatment","Mechanism, Infection, Surgery, Transfer"],
+      ans: 1,
+      exp: "MIST = Mechanism of Injury (mechanizmus), Injury (zranenie), Signs & Symptoms (príznaky), Treatments (poskytnutá pomoc a liečba)."
+    },
+    {
+      q: "Ako preventuješ hypotermiu pri šoku?",
+      opts: ["Podáš zranenému teplý nápoj","Zabalíš zraneného do izotermickej fólie a zabráníš ďalším tepelným stratám","Aplikuješ teplý obklad na hrudník","Zvýšiš tempo odsunu"],
+      ans: 1,
+      exp: "Prevencia hypotermie: zabaľ do izotermickej fólie, nahraď mokrý odev suchým ak možné. Pri šoku svalová triaška spotrebúva kyslík potrebný pre vitálne orgány."
+    }
+  ]
+};
+
+QUIZZES['quiz2'] = {
+  containerId: 'quiz2-container',
+  questions: [
+    {
+      q: "Čo je v CUF fáze ABSOLÚTNA PRIORITA?",
+      opts: ["KPR pri bezvedomom zranenom","Zastavenie masívneho krvácania turniketom + odsun z palebnej zóny","Ošetrenie otvoreného poranenia hrudníka","Zavedenie nosného vzduchovodu"],
+      ans: 1,
+      exp: "V CUF fáze (pod paľbou) je priorita: turniket pri masívnom krvácaní z končatín a odsun z palebnej zóny. Všetky ostatné úkony sa vykonávajú až v TFC fáze."
+    },
+    {
+      q: "Ako dlho smie trvať bod 9-3 (hodnotenie + zaistenie krvácania) v CUF fáze?",
+      opts: ["5 minút","2 minúty","1 minútu","30 sekúnd"],
+      ans: 1,
+      exp: "Bod 9-3 — zhodnotenie stavu a zaistenie krvácania — NESMIE TRVAŤ VIAC AKO 2 MINÚTY v CUF fáze (pod paľbou)."
+    },
+    {
+      q: "Kde nasadíš turniket v CUF fáze?",
+      opts: ["Priamo na kožu, 5 cm nad ranu","Priamo na uniformu, na najvyššie možné miesto","Priamo na kožu, tesne nad ránu","Na miesto pulzu pod ranou"],
+      ans: 1,
+      exp: "V CUF fáze nasadíš turniket PRIAMO NA UNIFORMU na NAJVYŠŠIE MOŽNÉ MIESTO (horná končatina → ramenný kĺb, dolná → bedrový kĺb). V TFC fáze ho prehodnotíš a príp. nahradíš novým na koži."
+    },
+    {
+      q: "Kedy NEPOSKYTNEŠ starostlivosť pod paľbou?",
+      opts: ["Keď je zranený vzdialený 100 metrov","Keď zranený kričí o pomoc","Keď tvoj vlastný život je v bezprostrednom nebezpečenstve","Keď nemáš turniket"],
+      ans: 2,
+      exp: "Neposkytneš starostlivosť ak: tvoj vlastný život je v bezprostrednom nebezpečenstve, v okolí sú iní zranení s vyššou prioritou, alebo zranený nedýcha/nemá pulz/nehýbe sa."
+    },
+    {
+      q: "Čo robíš pri odhalenom poranení brucha v TFC fáze?",
+      opts: ["Ranu vypláchnuješ a šijete","Vstupené vnútornosti zatláčaš späť do dutiny","Ranu iba zakryješ a previažeš — vnútornosti NEZATLÁČAJ","Aplikuješ turniket okolo brucha"],
+      ans: 2,
+      exp: "Pri otvorenom poranení brucha ranu iba zakry a previaz. Vystúpené vnútornosti NIKDY nezatláčaj späť do brušnej dutiny — hrozí závažné poranenie."
+    },
+    {
+      q: "Ako často monitoruješ stav vedomia pomocou AVPU v TFC fáze?",
+      opts: ["Každých 5 minút","Každých 15–20 minút","Každú hodinu","Len pri zmene stavu"],
+      ans: 1,
+      exp: "V TFC fáze opakuj hodnotenie AVPU každých 15–20 minút. Pri náhlej výraznej zmene stavu zaznamenaj ihneď."
+    },
+    {
+      q: "Čo je CASEVAC?",
+      opts: ["Zdravotnícky odsun s prítomnosťou zdravotníka","Odsun zranených nezdravotníckym prostriedkom","Predsunutý odsun s chirurgom na palube","Vzdušný odsun vždy"],
+      ans: 1,
+      exp: "CASEVAC (Casualty Evacuation) = presun zranených nezdravotníckym pozemným alebo leteckým prostriedkom. BZ sa môže zúčastniť so súhlasom veliteľa."
+    },
+    {
+      q: "Čo robíš pri bezvedomom zranenom s otvoreným poranením hrudníka a bez dýchania?",
+      opts: ["Ihneď zahájíš KPR","KPR NEVYKONÁVAŠ, ale musíš vykonať obojstrannú dekompresiu hrudníka","Len zakryješ ranu a čakáš na zdravotníka","Zahájíš KPR len ak je pulz prítomný"],
+      ans: 1,
+      exp: "Pri otvorenom poranení hrudníka bez dýchania KPR NEVYKONÁŠ. Pred ukončením starostlivosti však musíš vykonať OBOJSTRANNÚ DEKOMPRESIU hrudníka, aby si sa uistil, že tenzný pneumotorax nie je príčinou."
+    },
+    {
+      q: "Kde zakladáš NOVÝ turniket v TFC fáze (prehodnotenie)?",
+      opts: ["Na uniformu, vyššie ako starý","Na kožu, 5 cm nad poranenie","Na kožu, tesne nad ranu","Na rovnaké miesto ako starý"],
+      ans: 1,
+      exp: "Nový turniket v TFC fáze zakladáš PRIAMO NA KOŽU, CXCA 5 cm nad poranenie. Nikdy na kĺb. Po správnom utiahnutí nového odstraňuješ starý (nasadený na uniformu v CUF)."
+    },
+    {
+      q: "Pri poranení hlavy:?",
+      opts: ["Použiješ tlakový obväz","Použiješ turniket","NEPOUŽIJEŠ tlakový obväz","Ošetrenie nie je možné"],
+      ans: 2,
+      exp: "Pri poranení hlavy NEPOUŽÍVAJ tlakový obväz. Hlavu ošetruj obväzovým materiálom bez nadmerného tlaku, sleduj stav vedomia a informuj zdravotníka."
+    },
+    {
+      q: "Kedy privoláš MEDEVAC pri mimo-bojovom zranení (TFC mimo boja)?",
+      opts: ["Po kompletnom ošetrení všetkých rán","Hneď pri príchode k zranenému — požiadaj veliteľa","Len ak je zranený v bezvedomí","Po 30 minútach monitorovania"],
+      ans: 1,
+      exp: "Pri TFC mimo bojovej situácie požiadaš veliteľa o privolanie odbornej zdravotníckej pomoci HNEĎ pri príchode k zranenému (10-3-1, bod d)."
+    },
+    {
+      q: "Čo je najprv — podriadenie zraneného so zmeneným správaním?",
+      opts: ["Ošetrenie rán","Ihneď odzbrojiť a odviesť do bezpečia","KPR","Zavedenie NPA"],
+      ans: 1,
+      exp: "Zranený so zmeneným duševným správaním (šok, bojová situácia) musí byť OKAMŽITE ODZBROJENÝ A ODVEDENÝ DO BEZPEČIA. Zmenené správanie môže ohroziť teba aj iných."
+    }
+  ]
+};
+
+QUIZZES['quiz3'] = {
+  containerId: 'quiz3-container',
+  questions: [
+    {
+      q: "Kde sa nachádza krikothyroidálna membrána?",
+      opts: ["Medzi štítnou a jazylkovou chrupavkou","Medzi štítnou a prstencovou chrupavkou","Medzi prstencovou chrupavkou a trachea","Nad štítnou žľazou"],
+      ans: 1,
+      exp: "Krikothyroidálna membrána sa nachádza medzi štítnou (cartilago thyroidea) a prstencovou chrupavkou (cartilago cricoidea). Toto je miesto chirurgickej krikothyroidotómie."
+    },
+    {
+      q: "Pod akým uhlom sa vykonáva punkcia pri QuickTrach II (prvotný vpich)?",
+      opts: ["30°","45°","60°","90°"],
+      ans: 3,
+      exp: "Punkcia sa vykonáva pod UHLOM 90° oproti hrudníku/trachei. Po verifikácii správneho zavedenia aspiráciou sa uhol zmení na 60° a zasúvaj až po poistku."
+    },
+    {
+      q: "Aká je správna veľkosť kanyly pri periférnej kanylácie?",
+      opts: ["14–16 G","18–20 G","22–24 G","26–28 G"],
+      ans: 1,
+      exp: "Pri periférnej kanylácie sa používa kanyla veľkosti 18–20 G. Nižšie číslo = väčší priemer (14G je väčšia ako 22G)."
+    },
+    {
+      q: "Kedy zaistíš I.V. prístup?",
+      opts: ["Len ak je prítomný hypovolemický šok","Vždy — aj keď šok ešte NIE JE prítomný","Len pri krvácaní z tepny","Len ak je zranený v bezvedomí"],
+      ans: 1,
+      exp: "I.V. prístup zaistíš vždy — aj keď šok ešte nie je prítomný. Umožní to zdravotníckemu personálu rýchle zahájenie liečby pri potrebe."
+    },
+    {
+      q: "Čo skontroluješ po zavedení ihly QuickTrach II do trachey?",
+      opts: ["Prítomnosť krvi v striekačke","Farbu sliznice okolia vpichu","Bezproblémovú aspiráciu striekačkou","Teplotu v oblasti vpichu"],
+      ans: 2,
+      exp: "Správne zavedenie ihly do trachey skontroluješ pomocou pripojenej striekačky — aspiráciou. Bezproblémová aspirácia = správne zavedenie."
+    },
+    {
+      q: "Aké je alternatívne miesto dekompresie hrudníka?",
+      opts: ["2. medzirebrový priestor, stredná klavikulárna čiara","3. medzirebrový priestor, predná axilárna čiara","4. alebo 5. medzirebrový priestor, predná axilárna čiara","6. medzirebrový priestor, stredná axilárna čiara"],
+      ans: 2,
+      exp: "Alternatívne miesto dekompresie hrudníka: 4. alebo 5. medzirebrový priestor na prednej axilárnej čiare. Postup je rovnaký ako pri primárnom mieste."
+    },
+    {
+      q: "Po zavedení kanyly do periférnej žily — ako zaistíš katéter?",
+      opts: ["Zošiješ kožou","Prilepíš leukoplastom","Obviažeš elastickým obväzom","Prilepíš hemostatickým obväzom"],
+      ans: 1,
+      exp: "Po zavedení kanyly zaistiš katéter náplasťou (Leukoplast, Saniplast). Pred tým uzavri katéter uzáverom a zatlač prstom na žilu nad vpichu pri vyťahovaní ihly."
+    },
+    {
+      q: "Kedy sa indikuje chirurgická krikothyroidotómia?",
+      opts: ["Pri každom bezvedomí","Keď nosný vzduchovod nestačí alebo nie je možný, pri obštrukcii DC poraneniami tváre/krku","Vždy prednosne pred NPA","Len v nemocničných podmienkach"],
+      ans: 1,
+      exp: "Krikothyroidotómia je indikovaná: (a) poranenia tváre/krku/horných DC spôsobili alebo hrozia obštrukciou DC, (b) NPA bola neúčinná alebo nebolo možné ju zaviesť."
+    },
+    {
+      q: "Čo robí tenkostenný balónik pri QuickTrach II kanyly?",
+      opts: ["Fixuje kanylu na koži","Utesní tracheu — umožňuje efektívne dýchanie s ochranou pred aspiráciou","Signalizuje správne zavedenie","Rozťahuje tracheu pre lepší prietok"],
+      ans: 1,
+      exp: "Tenkostenný balónik (cuff) sa nafúkne striekačkou po správnom zavedení kanyly. Utesní tracheu, čo umožňuje efektívne dýchanie a chráni pred aspiráciou."
+    },
+    {
+      q: "Pod akým uhlom zavádzaš periférnu kanylu do žily?",
+      opts: ["10°","30°","45°","60°"],
+      ans: 1,
+      exp: "Kanylu zavádzaš do žily pod uhlom 30°. Pri správnom zavedení sa v kónuse kanyly objaví krv."
+    }
+  ]
+};
+</script>
+
+<script>
+// ── QUIZ ENGINE ──
+var quizState = {};
+
+function initQuiz(quizId) {
+  var q = QUIZZES[quizId];
+  if (!q) return;
+  var container = document.getElementById(q.containerId);
+  if (!container || container.dataset.initialized === '1') return;
+  container.dataset.initialized = '1';
+
+  quizState[quizId] = {
+    current: 0,
+    score: 0,
+    answers: new Array(q.questions.length).fill(null)
+  };
+
+  renderQuiz(quizId);
+}
+
+function renderQuiz(quizId) {
+  var q = QUIZZES[quizId];
+  var state = quizState[quizId];
+  var container = document.getElementById(q.containerId);
+  var cur = state.current;
+  var qData = q.questions[cur];
+
+  var dots = q.questions.map(function(_, i) {
+    var cls = 'q-dot';
+    if (state.answers[i] !== null) {
+      cls += state.answers[i] === q.questions[i].ans ? ' correct' : ' wrong';
+    }
+    return '<div class="' + cls + '"></div>';
+  }).join('');
+
+  var optsHtml = qData.opts.map(function(opt, i) {
+    var letters = ['A','B','C','D'];
+    return '<button class="opt-btn" onclick="answerQuiz(\'' + quizId + '\',' + i + ')" id="' + quizId + '_opt' + i + '">' +
+      '<span class="opt-letter">' + letters[i] + '</span>' + opt + '</button>';
+  }).join('');
+
+  container.innerHTML = '<div class="quiz-container">' +
+    '<div class="quiz-progress">' + dots + '</div>' +
+    '<div class="quiz-card">' +
+      '<div class="q-num">OTÁZKA ' + (cur+1) + ' / ' + q.questions.length + '</div>' +
+      '<h3>' + qData.q + '</h3>' +
+      '<div class="options">' + optsHtml + '</div>' +
+      '<div class="explanation" id="' + quizId + '_exp">' + qData.exp + '</div>' +
+    '</div>' +
+    '<button class="next-btn" id="' + quizId + '_next" onclick="nextQuestion(\'' + quizId + '\')">' +
+      (cur + 1 < q.questions.length ? 'ĎALŠIA OTÁZKA ▶' : 'ZOBRAZIŤ VÝSLEDOK') +
+    '</button>' +
+    '<div class="score-screen" id="' + quizId + '_score"></div>' +
+  '</div>';
+}
+
+function answerQuiz(quizId, chosen) {
+  var q = QUIZZES[quizId];
+  var state = quizState[quizId];
+  var cur = state.current;
+  if (state.answers[cur] !== null) return;
+
+  state.answers[cur] = chosen;
+  var correct = q.questions[cur].ans;
+
+  var opts = document.querySelectorAll('#' + q.containerId + ' .opt-btn');
+  opts.forEach(function(btn, i) {
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('correct');
+    if (i === chosen && chosen !== correct) btn.classList.add('wrong');
+  });
+
+  var exp = document.getElementById(quizId + '_exp');
+  if (exp) exp.classList.add('show');
+
+  var nextBtn = document.getElementById(quizId + '_next');
+  if (nextBtn) nextBtn.classList.add('show');
+}
+
+function nextQuestion(quizId) {
+  var q = QUIZZES[quizId];
+  var state = quizState[quizId];
+
+  state.current++;
+  if (state.current >= q.questions.length) {
+    showScore(quizId);
+    return;
+  }
+
+  var container = document.getElementById(q.containerId);
+  container.dataset.initialized = '0';
+  renderQuiz(quizId);
+}
+
+function showScore(quizId) {
+  var q = QUIZZES[quizId];
+  var state = quizState[quizId];
+  var score = 0;
+  state.answers.forEach(function(ans, i) {
+    if (ans === q.questions[i].ans) score++;
+  });
+
+  var pct = Math.round(score / q.questions.length * 100);
+  var msg = pct >= 90 ? '🎖️ Výborný výsledok — certifikácia úspešná!' :
+            pct >= 75 ? '✅ Dobrý výsledok — pokračuj v príprave' :
+            pct >= 60 ? '⚠️ Uspokojivý výsledok — zopakuj si materiál' :
+            '❌ Nedostatočný — kurz je potrebné zopakovať';
+
+  var color = pct >= 90 ? '#61b11d' : pct >= 75 ? '#7ddb4e' : pct >= 60 ? '#ffb347' : '#ff6b6b';
+
+  var container = document.getElementById(q.containerId);
+  container.innerHTML = '<div class="score-screen show">' +
+    '<div class="score-big" style="color:' + color + '">' + pct + '%</div>' +
+    '<div class="score-label">' + score + ' / ' + q.questions.length + ' SPRÁVNYCH ODPOVEDÍ</div>' +
+    '<div class="score-bar-wrap"><div class="score-bar" style="width:' + pct + '%; background:' + color + '"></div></div>' +
+    '<div class="score-msg">' + msg + '</div>' +
+    '<button class="restart-btn" onclick="restartQuiz(\'' + quizId + '\')">🔄 ZOPAKOVAŤ TEST</button>' +
+  '</div>';
+}
+
+function restartQuiz(quizId) {
+  var q = QUIZZES[quizId];
+  quizState[quizId] = {
+    current: 0,
+    score: 0,
+    answers: new Array(q.questions.length).fill(null)
+  };
+  var container = document.getElementById(q.containerId);
+  container.dataset.initialized = '0';
+  renderQuiz(quizId);
+}
+</script>
+
+</body>
+</html>
